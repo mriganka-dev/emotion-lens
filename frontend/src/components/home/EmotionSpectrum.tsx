@@ -92,30 +92,26 @@ export function EmotionSpectrum() {
   return (
     <div className="w-full space-y-10 text-white">
       {/* Section Header */}
-      <header className="space-y-4 max-w-4xl">
-        <div className="inline-flex items-center gap-2.5 rounded-full border border-[#4c97ff]/40 bg-black/80 px-4 py-1.5 font-mono text-xs font-semibold text-[#8dd8ff] uppercase tracking-wider backdrop-blur-md">
-          <span className="size-2 rounded-full bg-[#4c97ff] animate-pulse" />
-          <span>SYS.04 // Expression Spectrum</span>
-        </div>
+      <header className="space-y-4 max-w-3xl">
+        <p className="font-mono text-xs font-medium text-[#8dd8ff] uppercase tracking-widest">
+          02 / Expression Spectrum
+        </p>
 
         <h2
-          className="font-sans leading-none font-normal tracking-tight text-white uppercase text-balance"
-          style={{ fontSize: "clamp(32px, 5vw, 64px)" }}
+          className="font-sans leading-[1.05] font-medium tracking-tight text-white text-balance"
+          style={{ fontSize: "clamp(32px, 4.5vw, 56px)" }}
         >
-          <span>THE SEVEN UNIVERSAL </span>
-          <span className="bg-gradient-to-r from-[#8dd8ff] via-[#69beff] to-[#4c97ff] bg-clip-text text-transparent">
-            HUMAN EXPRESSIONS.
-          </span>
+          The seven universal{" "}
+          <span className="text-white/50">human expressions.</span>
         </h2>
 
-        <p className="font-mono text-xs leading-relaxed tracking-tight text-white/60 max-w-2xl">
-          Select an emotion vector to inspect how subtle facial muscle coordinate displacements are
-          deconstructed into mathematical confidence distributions.
+        <p className="text-sm sm:text-base leading-relaxed text-white/60 max-w-2xl">
+          Select an expression to see how facial muscle cues map to confidence scores.
         </p>
       </header>
 
-      {/* Biometric Vector Selector Tabs */}
-      <div className="flex gap-2.5 overflow-x-auto pb-2 scrollbar-none font-mono text-xs uppercase tracking-wider">
+      {/* Selector Tabs */}
+      <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-none font-mono text-xs uppercase tracking-wider">
         {SPECTRUM_DATA.map((item) => {
           const isSelected = item.id === selectedId;
           return (
@@ -123,10 +119,10 @@ export function EmotionSpectrum() {
               key={item.id}
               type="button"
               onClick={() => setSelectedId(item.id)}
-              className={`inline-flex shrink-0 items-center gap-2 rounded-lg px-4 py-2.5 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4c97ff] active:scale-98 ${
+              className={`inline-flex shrink-0 items-center gap-2 rounded-lg px-4 py-2.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4c97ff] ${
                 isSelected
-                  ? "border border-[#4c97ff] bg-[#4c97ff]/20 text-[#8dd8ff] shadow-[0_0_15px_rgba(76,151,255,0.3)] font-semibold"
-                  : "border border-white/15 bg-black/70 text-white/60 hover:text-white hover:border-white/30"
+                  ? "border border-[#4c97ff]/60 bg-[#4c97ff]/15 text-[#8dd8ff] font-semibold"
+                  : "border border-white/10 bg-white/[0.02] text-white/60 hover:text-white hover:border-white/25"
               }`}
             >
               <span className="text-white/40">{item.code}</span>
@@ -136,33 +132,16 @@ export function EmotionSpectrum() {
         })}
       </div>
 
-      {/* Active Emotion Cockpit Panel */}
+      {/* Active Emotion Panel */}
       <AnimatePresence mode="wait">
         <m.div
           key={activeEmotion.id}
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -10 }}
-          transition={{ duration: 0.25 }}
-          className="relative rounded-2xl border border-white/15 bg-black/85 p-6 sm:p-10 backdrop-blur-2xl shadow-2xl"
+          transition={{ duration: 0.2 }}
+          className="relative rounded-xl border border-white/10 bg-[#0b0d12] p-6 sm:p-10"
         >
-          {/* 4 Corner Reticles */}
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute top-2 left-2 size-3 border-t-2 border-l-2 border-[#8dd8ff]"
-          />
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute top-2 right-2 size-3 border-t-2 border-r-2 border-[#8dd8ff]"
-          />
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute bottom-2 left-2 size-3 border-b-2 border-l-2 border-[#8dd8ff]"
-          />
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute bottom-2 right-2 size-3 border-b-2 border-r-2 border-[#8dd8ff]"
-          />
 
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
             {/* Left Narrative */}
