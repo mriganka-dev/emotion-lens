@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { ScanFace } from "lucide-react";
 import { EvolveBiometricVisual } from "@/components/home/EvolveBiometricVisual";
@@ -8,27 +8,7 @@ interface EvolveHeroProps {
 }
 
 export function EvolveHero({ onScrollToExplore }: EvolveHeroProps) {
-  const [loadingProgress, setLoadingProgress] = useState(0);
-  const [isPreloaderDone, setIsPreloaderDone] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-
-  // Initial Preloader sequence
-  useEffect(() => {
-    let progress = 0;
-    const interval = setInterval(() => {
-      progress += Math.floor(Math.random() * 20) + 12;
-      if (progress >= 100) {
-        progress = 100;
-        setLoadingProgress(100);
-        clearInterval(interval);
-        setTimeout(() => setIsPreloaderDone(true), 250);
-      } else {
-        setLoadingProgress(progress);
-      }
-    }, 45);
-
-    return () => clearInterval(interval);
-  }, []);
 
   const navigate = useNavigate();
 
@@ -41,34 +21,7 @@ export function EvolveHero({ onScrollToExplore }: EvolveHeroProps) {
       aria-labelledby="hero-title"
       className="relative h-dvh w-full overflow-hidden bg-black text-white select-none max-md:flex max-md:flex-col max-md:px-4 max-md:pt-20 max-md:pb-6"
     >
-      {/* 1. Initial Precision Preloader Bar */}
-      {!isPreloaderDone && (
-        <div
-          role="status"
-          aria-live="polite"
-          aria-label="Calibrating vision model"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black px-4 transition-opacity duration-500"
-          style={{
-            opacity: loadingProgress === 100 ? 0 : 1,
-            pointerEvents: loadingProgress === 100 ? "none" : "auto",
-          }}
-        >
-          <div className="w-[min(70vw,26rem)]">
-            <p className="flex items-baseline justify-between font-mono text-xs uppercase tracking-wider text-white/50">
-              <span>INITIALIZING AFFECTIVE SENSORS</span>
-              <span>{loadingProgress}%</span>
-            </p>
-            <span className="mt-3 block h-[1px] w-full bg-white/15 overflow-hidden">
-              <span
-                className="block h-full w-full origin-left bg-gradient-to-r from-[#8dd8ff] via-[#69beff] to-[#4c97ff] transition-transform duration-100 ease-out"
-                style={{ transform: `scaleX(${loadingProgress / 100})` }}
-              />
-            </span>
-          </div>
-        </div>
-      )}
-
-      {/* 2. Technical 8-Column Hairline Grid Blueprint & Plus Crosshairs */}
+      {/* 1. Technical 8-Column Hairline Grid Blueprint & Plus Crosshairs */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 max-xl:opacity-60 max-md:hidden"
@@ -210,45 +163,15 @@ export function EvolveHero({ onScrollToExplore }: EvolveHeroProps) {
         </button>
       </div>
 
-      {/* 6. Top-Right Signature Gradient Frame Button */}
-      <div className="absolute top-4 right-10 z-30 max-md:right-4">
+      {/* 6. Top-Right Compact Action */}
+      <div className="absolute top-6 right-10 z-30 max-md:right-4 max-md:top-4">
         <button
           type="button"
           onClick={handleStartScanning}
-          className="gradient-frame group relative isolate flex h-[3.375rem] w-[13rem] items-center overflow-hidden rounded-md bg-black px-5 transition-transform duration-200 active:scale-98 focus-visible:outline-2 focus-visible:outline-[#4c97ff] max-md:h-12 max-md:w-auto"
+          className="inline-flex h-10 items-center gap-2 rounded-lg border border-white/15 bg-white/[0.04] px-4 font-mono text-xs font-medium tracking-wider text-white/90 uppercase transition-colors hover:border-white/30 hover:bg-white/[0.08] focus-visible:outline-2 focus-visible:outline-[#4c97ff]"
         >
-          {/* Subtle gradient hover wash */}
-          <span
-            aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-r from-[#8dd8ff] via-[#69beff] to-[#4c97ff] opacity-0 transition-opacity duration-300 group-hover:opacity-15"
-          />
-
-          <span className="relative z-10 bg-gradient-to-r from-[#8dd8ff] via-[#69beff] to-[#4c97ff] bg-clip-text font-mono text-xs font-semibold tracking-wider text-transparent uppercase">
-            Start Scanning
-          </span>
-
-          {/* Staggered Chevrons Trail (>>>>>) */}
-          <svg
-            aria-hidden="true"
-            viewBox="138 19.5 42 15"
-            className="absolute left-[8.75rem] z-10 h-3.5 w-10 transition-transform duration-300 group-hover:translate-x-1.5"
-          >
-            <defs>
-              <linearGradient id="cta-chevrons" gradientUnits="userSpaceOnUse" x1="0" y1="27" x2="204" y2="27">
-                <stop stopColor="#8dd8ff" />
-                <stop offset="0.45" stopColor="#69beff" />
-                <stop offset="1" stopColor="#4c97ff" />
-              </linearGradient>
-            </defs>
-            {[0, 9, 18, 27, 36].map((offset) => (
-              <path
-                key={offset}
-                d="M138 34.1444L138.614 34.5L144 26.9725L138.614 19.5L138 19.8556L138 26.1513L138.818 26.9725L138 27.7937L138 34.1444Z"
-                fill="url(#cta-chevrons)"
-                transform={`translate(${offset} 0)`}
-              />
-            ))}
-          </svg>
+          <ScanFace className="size-3.5 text-[#8dd8ff]" />
+          <span>Open Scanner</span>
         </button>
       </div>
 
@@ -264,48 +187,26 @@ export function EvolveHero({ onScrollToExplore }: EvolveHeroProps) {
           <span className="block text-white/90">INTELLIGENCE</span>
         </h1>
 
-        {/* Scanning Button Under Selected Text */}
-        <div className="mt-6 pointer-events-auto">
+        {/* Primary CTA */}
+        <div className="mt-7 flex items-center gap-3 pointer-events-auto">
           <button
             type="button"
             onClick={handleStartScanning}
-            className="gradient-frame group relative isolate flex h-12 items-center gap-3 overflow-hidden rounded-md bg-black px-6 shadow-xl transition-all duration-200 active:scale-98 hover:scale-[1.02] focus-visible:outline-2 focus-visible:outline-[#4c97ff]"
+            className="inline-flex h-11 items-center gap-2.5 rounded-lg bg-white px-5 font-mono text-xs font-semibold tracking-wider text-black uppercase transition-colors hover:bg-white/90 active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-[#4c97ff]"
           >
-            {/* Subtle gradient hover wash */}
-            <span
-              aria-hidden="true"
-              className="absolute inset-0 bg-gradient-to-r from-[#8dd8ff] via-[#69beff] to-[#4c97ff] opacity-10 transition-opacity duration-300 group-hover:opacity-25"
-            />
-
-            <ScanFace className="size-4 text-[#8dd8ff] transition-transform duration-300 group-hover:scale-110" />
-
-            <span className="relative z-10 bg-gradient-to-r from-[#8dd8ff] via-[#69beff] to-[#4c97ff] bg-clip-text font-mono text-xs font-semibold tracking-wider text-transparent uppercase">
-              Start Scanning
-            </span>
-
-            {/* Staggered Chevrons Trail (>>>>>) */}
-            <svg
-              aria-hidden="true"
-              viewBox="138 19.5 42 15"
-              className="z-10 h-3.5 w-10 transition-transform duration-300 group-hover:translate-x-1"
-            >
-              <defs>
-                <linearGradient id="cta-chevrons-sub" gradientUnits="userSpaceOnUse" x1="0" y1="27" x2="204" y2="27">
-                  <stop stopColor="#8dd8ff" />
-                  <stop offset="0.45" stopColor="#69beff" />
-                  <stop offset="1" stopColor="#4c97ff" />
-                </linearGradient>
-              </defs>
-              {[0, 9, 18, 27, 36].map((offset) => (
-                <path
-                  key={offset}
-                  d="M138 34.1444L138.614 34.5L144 26.9725L138.614 19.5L138 19.8556L138 26.1513L138.818 26.9725L138 27.7937L138 34.1444Z"
-                  fill="url(#cta-chevrons-sub)"
-                  transform={`translate(${offset} 0)`}
-                />
-              ))}
-            </svg>
+            <ScanFace className="size-4" />
+            <span>Start Scanning</span>
           </button>
+
+          {onScrollToExplore && (
+            <button
+              type="button"
+              onClick={onScrollToExplore}
+              className="inline-flex h-11 items-center rounded-lg border border-white/15 bg-black/50 px-5 font-mono text-xs font-medium tracking-wider text-white/75 uppercase backdrop-blur-md transition-colors hover:border-white/30 hover:text-white focus-visible:outline-2 focus-visible:outline-[#4c97ff]"
+            >
+              How it works
+            </button>
+          )}
         </div>
       </div>
 

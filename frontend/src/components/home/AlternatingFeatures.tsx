@@ -5,25 +5,22 @@ export function AlternatingFeatures() {
     <section id="pipeline" className="relative w-full py-20 sm:py-32 scroll-mt-16 text-white">
       <div className="mx-auto max-w-[1360px] px-4 sm:px-8 lg:px-12 space-y-24 sm:space-y-36">
         {/* Section Header */}
-        <header className="space-y-4 max-w-4xl">
-          <div className="inline-flex items-center gap-2.5 rounded-full border border-[#4c97ff]/40 bg-black/80 px-4 py-1.5 font-mono text-xs font-semibold text-[#8dd8ff] uppercase tracking-wider backdrop-blur-md">
-            <span className="size-2 rounded-full bg-[#4c97ff] animate-pulse" />
-            <span>SYS.03 // Pipeline Architecture</span>
-          </div>
+        <header className="space-y-4 max-w-3xl">
+          <p className="font-mono text-xs font-medium text-[#8dd8ff] uppercase tracking-widest">
+            01 / Pipeline
+          </p>
 
           <h2
-            className="font-sans leading-none font-normal tracking-tight text-white uppercase text-balance"
-            style={{ fontSize: "clamp(32px, 5vw, 64px)" }}
+            className="font-sans leading-[1.05] font-medium tracking-tight text-white text-balance"
+            style={{ fontSize: "clamp(32px, 4.5vw, 56px)" }}
           >
-            <span>OBSERVATION PIPELINE WITH </span>
-            <span className="bg-gradient-to-r from-[#8dd8ff] via-[#69beff] to-[#4c97ff] bg-clip-text text-transparent">
-              ARCHITECTURAL CLARITY.
-            </span>
+            Observation pipeline with{" "}
+            <span className="text-white/50">architectural clarity.</span>
           </h2>
 
-          <p className="font-mono text-xs leading-relaxed tracking-tight text-white/60 max-w-2xl">
-            Designed as an optical precision instrument. Every phase from raw photon acquisition to continuous
-            softmax probability distribution operates with mathematical transparency.
+          <p className="text-sm sm:text-base leading-relaxed text-white/60 max-w-2xl">
+            Every stage from image capture to emotion probability scoring is designed to be fast,
+            transparent, and predictable.
           </p>
         </header>
 
@@ -31,60 +28,38 @@ export function AlternatingFeatures() {
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
           {/* Left Narrative */}
           <div className="space-y-4 lg:col-span-5">
-            <div className="flex size-11 items-center justify-center rounded-xl border border-[#4c97ff]/40 bg-black text-[#8dd8ff] shadow-[0_0_15px_rgba(76,151,255,0.25)]">
+            <div className="flex size-10 items-center justify-center rounded-lg border border-white/15 bg-white/[0.03] text-[#8dd8ff]">
               <Layers className="size-5" />
             </div>
-            <span className="font-mono text-xs font-semibold uppercase tracking-widest text-[#8dd8ff]">
-              01 // SPATIAL TRACKING
+            <span className="block font-mono text-xs font-medium uppercase tracking-widest text-white/45">
+              01 / Spatial Tracking
             </span>
-            <h3 className="font-sans text-2xl sm:text-3xl font-bold tracking-tight text-white uppercase">
-              Multi-Face Geometric Coordinate Extraction
+            <h3 className="font-sans text-2xl sm:text-3xl font-semibold tracking-tight text-white">
+              Multi-face coordinate extraction
             </h3>
-            <p className="font-mono text-xs leading-relaxed text-white/60">
-              Multi-scale Haar cascade classifiers compute adjacent edge differentials across progressive
-              resolutions, isolating exact bounding boxes for every face in the frame without downscaling
-              or distorting natural aspect ratios.
+            <p className="text-sm leading-relaxed text-white/60">
+              Detects every face in the frame across multiple scales, isolating exact bounding boxes
+              without downscaling or distorting natural aspect ratios.
             </p>
-            <div className="flex flex-wrap gap-2.5 pt-2 font-mono text-xs uppercase tracking-wider text-white/70">
-              <span className="rounded-md border border-white/15 bg-black/80 px-3 py-1">
-                Haar Cascades
+            <div className="flex flex-wrap gap-2 pt-2 font-mono text-xs text-white/60">
+              <span className="rounded-md border border-white/10 bg-white/[0.02] px-2.5 py-1">
+                Multi-scale detection
               </span>
-              <span className="rounded-md border border-white/15 bg-black/80 px-3 py-1">
-                Aspect Preserved
+              <span className="rounded-md border border-white/10 bg-white/[0.02] px-2.5 py-1">
+                Aspect preserved
               </span>
-              <span className="rounded-md border border-white/15 bg-black/80 px-3 py-1">
-                Multi-Subject
+              <span className="rounded-md border border-white/10 bg-white/[0.02] px-2.5 py-1">
+                Multi-subject
               </span>
             </div>
           </div>
 
           {/* Right Cockpit Console Card */}
           <div className="lg:col-span-7">
-            <div className="relative rounded-2xl border border-white/15 bg-black/85 p-6 sm:p-8 backdrop-blur-2xl shadow-2xl space-y-4">
-              {/* 4 Corner Reticles */}
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute top-2 left-2 size-3 border-t-2 border-l-2 border-[#8dd8ff]"
-              />
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute top-2 right-2 size-3 border-t-2 border-r-2 border-[#8dd8ff]"
-              />
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute bottom-2 left-2 size-3 border-b-2 border-l-2 border-[#8dd8ff]"
-              />
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute bottom-2 right-2 size-3 border-b-2 border-r-2 border-[#8dd8ff]"
-              />
-
-              <div className="flex items-center justify-between border-b border-white/10 pb-3 font-mono text-xs text-white/50 uppercase tracking-wider">
-                <span className="flex items-center gap-2 text-white">
-                  <span className="size-2 rounded-full bg-[#4c97ff] animate-pulse" />
-                  COORDINATE MATRIX // ROI
-                </span>
-                <span>SUB-PIXEL PRECISION</span>
+            <div className="relative rounded-xl border border-white/10 bg-[#0b0d12] p-6 sm:p-8 space-y-4">
+              <div className="flex items-center justify-between border-b border-white/10 pb-3 font-mono text-xs text-white/45 uppercase tracking-wider">
+                <span className="text-white/90">Coordinate Matrix</span>
+                <span>Sub-pixel ROI</span>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 font-mono text-xs">
