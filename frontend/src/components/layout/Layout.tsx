@@ -5,6 +5,7 @@ import { Header } from "@/components/layout/Header";
 export function Layout() {
   const location = useLocation();
   const isScanPage = location.pathname === "/scan";
+  const isHomePage = location.pathname === "/";
 
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
@@ -14,11 +15,11 @@ export function Layout() {
       >
         Skip to content
       </a>
-      <Header />
+      {!isHomePage && <Header />}
       <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
         <Outlet />
       </main>
-      {!isScanPage && <Footer />}
+      {!isScanPage && !isHomePage && <Footer />}
     </div>
   );
 }
