@@ -16,6 +16,59 @@ if not MODEL_PATH.is_absolute():
 
 MODEL_URL = os.getenv("MODEL_URL", "").strip()
 
+DEFAULT_MODEL_ID = "resnet152"
+
+MODEL_REGISTRY: dict[str, dict] = {
+    "resnet152": {
+        "id": "resnet152",
+        "name": "ResNet-152",
+        "subtitle": "RGB · Baseline",
+        "path": BASE_DIR / "assets" / "resnet152_224_32_10_50.keras",
+        "grayscale": False,
+        "clahe": False,
+    },
+    "convnext": {
+        "id": "convnext",
+        "name": "ConvNeXt-Tiny",
+        "subtitle": "Grayscale · Std",
+        "path": BASE_DIR / "assets" / "convnext__raf+fer+ckplus+jaffe80__gray__std__224px_bs32_ep5-40_dr50-30.keras",
+        "grayscale": True,
+        "clahe": False,
+    },
+    "densenet": {
+        "id": "densenet",
+        "name": "DenseNet-121",
+        "subtitle": "Grayscale + CLAHE",
+        "path": BASE_DIR / "assets" / "densenet__raf+fer+jaffe30__gray_clahe__std__224px_bs32_ep5-30_dr50-30.keras",
+        "grayscale": True,
+        "clahe": True,
+    },
+    "resnext": {
+        "id": "resnext",
+        "name": "ResNeXt-50 (AA)",
+        "subtitle": "Grayscale + CLAHE · Anti-aliased",
+        "path": BASE_DIR / "assets" / "resnext__raf+fer+jaffe30__gray_clahe__aa__224px_bs32_ep5-30_dr50-30.keras",
+        "grayscale": True,
+        "clahe": True,
+    },
+    "vgg19": {
+        "id": "vgg19",
+        "name": "VGG-19 BN (AA)",
+        "subtitle": "Grayscale + CLAHE · Anti-aliased",
+        "path": BASE_DIR / "assets" / "vgg19__raf+fer+jaffe30__gray_clahe__aa__224px_bs32_ep5-30_dr50-30.keras",
+        "grayscale": True,
+        "clahe": True,
+    },
+    "vggface2": {
+        "id": "vggface2",
+        "name": "VGGFace2 (InceptionResNetV1)",
+        "subtitle": "Grayscale · Face-pretrained",
+        "path": BASE_DIR / "assets" / "vggface2__raf+fer+jaffe30__gray__std__224px_bs32_ep5-30_dr50-30.keras",
+        "grayscale": True,
+        "clahe": False,
+    },
+}
+
 # Server and network settings
 HOST = os.getenv("HOST", "0.0.0.0")
 PORT = int(os.getenv("PORT", "8000"))

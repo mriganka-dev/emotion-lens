@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useRef } from "react";
 import { useMutation } from "@tanstack/react-query";
-import { analyzeImage, type ApiError } from "@/lib/api";
+import { analyzeImage, DEFAULT_MODEL_ID, type ApiError } from "@/lib/api";
 import { prepareImage } from "@/lib/image";
 import type { PredictResponse } from "@/types/api";
 
 export type AnalyzeStatus = "idle" | "analyzing" | "success" | "error";
 
 export interface UseAnalyzeImageReturn {
-  analyze: (file: File) => void;
+  analyze: (file: File, modelId?: string) => void;
   reset: () => void;
   status: AnalyzeStatus;
   result: PredictResponse | null;
@@ -17,8 +17,8 @@ export interface UseAnalyzeImageReturn {
 export function useAnalyzeImage(): UseAnalyzeImageReturn {
   const abortControllerRef = useRef<AbortController | null>(null);
 
-  const mutation = useMutation<PredictResponse, ApiError, File>({
-    mutationFn: async (file: File) => {
+  const mutation = useMutation<PredictResponse, ApiError, { file: File; modelId: string }>({
+    mutationFn: async ({ file, modelId }) => {
       const controller = new AbortController();
       abortControllerRef.current = controller;
 
@@ -27,18 +27,18 @@ export function useAnalyzeImage(): UseAnalyzeImageReturn {
         throw new DOMException("The user aborted a request.", "AbortError");
       }
 
-      return await analyzeImage(preparedFile, controller.signal);
+      return await analyzeImage(preparedFile, controller.signal, modelId);
     },
     retry: false,
   });
 
   const analyze = useCallback(
-    (file: File) => {
+    (file: File, modelId: string = DEFAULT_MODEL_ID) => {
       if (abortControllerRef.current) {
         abortControllerRef.current.abort();
         abortControllerRef.current = null;
       }
-      mutation.mutate(file);
+      mutation.mutate({ file, modelId });
     },
     [mutation],
   );

@@ -51,7 +51,12 @@ def analyze(
                 processing_ms=elapsed_ms,
             )
 
-    batch = make_batch(rgb, boxes)
+    batch = make_batch(
+        rgb,
+        boxes,
+        grayscale=getattr(model, "grayscale", False),
+        clahe=getattr(model, "clahe", False),
+    )
     predictions = model.predict(batch)
 
     faces: list[FaceResult] = []
