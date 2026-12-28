@@ -27,11 +27,26 @@ def crop_face(rgb: np.ndarray, box: tuple[int, int, int, int]) -> np.ndarray:
     return cv2.resize(crop, (INPUT_SIZE, INPUT_SIZE), interpolation=interpolation)
 
 
-def make_batch(rgb: np.ndarray, boxes: list[tuple[int, int, int, int]]) -> np.ndarray:
+def make_batch(
+    rgb: np.ndarray,
+    boxes: list[tuple[int, int, int, int]],
+    grayscale: bool = False,
+    clahe: bool = False,
+) -> np.ndarray:
     if not boxes:
         return np.empty((0, INPUT_SIZE, INPUT_SIZE, 3), dtype=np.float32)
 
-    crops = [crop_face(rgb, box) for box in boxes]
+    clahe_filter = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8)) if clahe else None
+    crops = []
+    for box in boxes:
+        crop = crop_face(rgb, box)
+        if grayscale or clahe_filter is not None:
+            gray = cv2.cvtColor(crop, cv2.COLOR_RGB2GRAY)
+            if clahe_filter is not None:
+                gray = clahe_filter.apply(gray)
+            crop = cv2.cvtColor(gray, cv2.COLOR_GRAY2RGB)
+        crops.append(crop)
+
     # Values remain in the 0 to 255 range because the model rescales internally
     return np.stack(crops).astype(np.float32)
 

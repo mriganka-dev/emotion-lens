@@ -7,7 +7,8 @@ import numpy as np
 import torch
 import torch.nn as nn
 
-from app.config import INPUT_SIZE, LABELS, MODEL_PATH, MODEL_URL
+from app.config import DEFAULT_MODEL_ID, INPUT_SIZE, LABELS, MODEL_PATH, MODEL_REGISTRY, MODEL_URL
+from app.services.backbones import load_keras_zip_into_torch
 
 logger = logging.getLogger("emotion_lens")
 
@@ -80,13 +81,24 @@ class NativeResNet152(nn.Module):
 
 
 class EmotionModel:
-    def __init__(self, model_path: Path = MODEL_PATH, model_url: str = MODEL_URL):
+    def __init__(
+        self,
+        model_path: Path = MODEL_PATH,
+        model_url: str = MODEL_URL,
+        model_id: str = DEFAULT_MODEL_ID,
+        grayscale: bool = False,
+        clahe: bool = False,
+    ):
         self.lock = threading.RLock()
+        self.model_id = model_id
         self.model_path = model_path
+        self.grayscale = grayscale
+        self.clahe = clahe
+        self.is_resnet_legacy = model_id == "resnet152"
         self.mean = np.array([103.939, 116.779, 123.68], dtype=np.float32)
 
         if not self.model_path.exists():
-            if model_url:
+            if model_url and self.is_resnet_legacy:
                 self.model_path.parent.mkdir(parents=True, exist_ok=True)
                 urllib.request.urlretrieve(model_url, str(self.model_path))
             else:
@@ -95,32 +107,36 @@ class EmotionModel:
                     "Please place the model in backend/assets/ or set MODEL_URL."
                 )
 
-        self.net = NativeResNet152()
-        cache_path = self.model_path.with_name("resnet152_native.pt")
+        if self.is_resnet_legacy:
+            self.net: nn.Module = NativeResNet152()
+            cache_path = self.model_path.with_name("resnet152_native.pt")
 
-        if cache_path.exists() and cache_path.stat().st_mtime >= self.model_path.stat().st_mtime:
-            logger.info("Loading optimized PyTorch weights from %s", cache_path)
-            state_dict = torch.load(str(cache_path), map_location="cpu", weights_only=True)
-            self.net.load_state_dict(state_dict)
+            if cache_path.exists() and cache_path.stat().st_mtime >= self.model_path.stat().st_mtime:
+                logger.info("Loading optimized PyTorch weights from %s", cache_path)
+                state_dict = torch.load(str(cache_path), map_location="cpu", weights_only=True)
+                self.net.load_state_dict(state_dict)
+            else:
+                logger.info("Extracting weights from Keras model %s into native PyTorch model", self.model_path)
+                os.environ.setdefault("KERAS_BACKEND", "torch")
+                os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "3")
+                os.environ.setdefault("TF_ENABLE_ONEDNN_OPTS", "0")
+                import keras
+
+                keras_model = keras.models.load_model(str(self.model_path), compile=False)
+                self._load_keras_params(self.net, keras_model._torch_params)
+                torch.save(self.net.state_dict(), str(cache_path))
+                logger.info("Cached optimized native weights to %s", cache_path)
         else:
-            logger.info("Extracting weights from Keras model %s into native PyTorch model", self.model_path)
-            os.environ.setdefault("KERAS_BACKEND", "torch")
-            os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "3")
-            os.environ.setdefault("TF_ENABLE_ONEDNN_OPTS", "0")
-            import keras
-
-            keras_model = keras.models.load_model(str(self.model_path), compile=False)
-            self._load_keras_params(self.net, keras_model._torch_params)
-            torch.save(self.net.state_dict(), str(cache_path))
-            logger.info("Cached optimized native weights to %s", cache_path)
+            logger.info("Loading %s from %s", self.model_id, self.model_path)
+            self.net = load_keras_zip_into_torch(self.model_path)
 
         self.net.eval()
 
         # Warm-up call on CPU to avoid first-request latency
-        logger.info("Running model warm-up inference pass")
+        logger.info("Running model warm-up inference pass for %s", self.model_id)
         blank = np.zeros((1, INPUT_SIZE, INPUT_SIZE, 3), dtype=np.float32)
         _ = self.predict(blank)
-        logger.info("Model warm-up pass finished")
+        logger.info("Model warm-up pass finished for %s", self.model_id)
 
     def _load_keras_params(self, net: NativeResNet152, p: dict) -> None:
         net.conv1.weight.data = p["conv1_conv/kernel"].data.permute(3, 2, 0, 1)
@@ -184,10 +200,48 @@ class EmotionModel:
         if batch.shape[0] == 0:
             return np.empty((0, len(LABELS)), dtype=np.float32)
 
-        # Preprocessing: RGB [0, 255] to BGR with ImageNet mean subtracted, NCHW layout
-        bgr = batch[..., ::-1] - self.mean
-        bgr_t = torch.from_numpy(bgr).permute(0, 3, 1, 2).float()
+        if self.is_resnet_legacy:
+            # Legacy ResNet-152: RGB [0, 255] to BGR with ImageNet mean subtracted, NCHW layout
+            arr = batch[..., ::-1] - self.mean
+        else:
+            # KerasTorchClassifier: RGB [0, 255], NCHW layout (rescaling & normalization inside model)
+            arr = batch
+
+        tensor = torch.from_numpy(arr).permute(0, 3, 1, 2).float()
 
         with self.lock, torch.inference_mode():
-            probs = self.net(bgr_t)
+            probs = self.net(tensor)
             return probs.cpu().numpy()
+
+
+class ModelManager:
+    """Thread-safe registry and lazy-loading cache for all configured emotion models."""
+
+    def __init__(self, preload_default: bool = True):
+        self._lock = threading.Lock()
+        self._models: dict[str, EmotionModel] = {}
+        if preload_default:
+            self.get(DEFAULT_MODEL_ID)
+
+    def get(self, model_id: str) -> EmotionModel:
+        if model_id not in MODEL_REGISTRY:
+            raise KeyError(f"Unknown model id: {model_id}")
+
+        cached = self._models.get(model_id)
+        if cached is not None:
+            return cached
+
+        with self._lock:
+            cached = self._models.get(model_id)
+            if cached is not None:
+                return cached
+            cfg = MODEL_REGISTRY[model_id]
+            instance = EmotionModel(
+                model_path=cfg["path"],
+                model_url=MODEL_URL if model_id == DEFAULT_MODEL_ID else "",
+                model_id=model_id,
+                grayscale=bool(cfg["grayscale"]),
+                clahe=bool(cfg["clahe"]),
+            )
+            self._models[model_id] = instance
+            return instance

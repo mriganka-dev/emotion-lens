@@ -8,9 +8,9 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.config import ALLOWED_ORIGINS, LOG_LEVEL
+from app.config import ALLOWED_ORIGINS, DEFAULT_MODEL_ID, LOG_LEVEL
 from app.routes import health, predict
-from app.services.emotion_model import EmotionModel
+from app.services.emotion_model import ModelManager
 from app.services.face_detector import FaceDetector
 
 logging.basicConfig(
@@ -22,12 +22,14 @@ logger = logging.getLogger("emotion_lens")
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    logger.info("Loading face detector and emotion model")
+    logger.info("Loading face detector and default emotion model")
     app.state.detector = FaceDetector()
-    app.state.model = EmotionModel()
-    logger.info("Detector and model ready")
+    app.state.model_manager = ModelManager(preload_default=True)
+    app.state.model = app.state.model_manager.get(DEFAULT_MODEL_ID)
+    logger.info("Detector and model manager ready")
     yield
     app.state.detector = None
+    app.state.model_manager = None
     app.state.model = None
 
 
