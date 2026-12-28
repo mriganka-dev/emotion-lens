@@ -22,7 +22,7 @@ export function EmotionCard({ face, headingRef }: EmotionCardProps) {
       initial={{ opacity: 0, scale: 0.98, y: 4 }}
       animate={{ opacity: 1, scale: 1, y: 0 }}
       transition={{ type: "spring", duration: 0.3, bounce: 0 }}
-      className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/10 bg-[#121824] p-5"
+      className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/10 bg-[#161616] p-5"
     >
       <div className="flex items-center gap-4 min-w-0">
         <div

@@ -1,7 +1,6 @@
 import { useEffect } from "react";
 import { MotionConfig } from "motion/react";
 import { Analyzer } from "@/components/analyzer/Analyzer";
-import { MinimalFooter, MinimalNavbar } from "@/components/layout/MinimalNav";
 
 export default function ScanPage() {
   useEffect(() => {
@@ -10,14 +9,10 @@ export default function ScanPage() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="flex min-h-screen w-full flex-col bg-[#111111] text-white selection:bg-white selection:text-[#0b0f17]">
-        <MinimalNavbar />
-
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+      <div className="flex h-[calc(100dvh-4rem)] w-full flex-col overflow-hidden bg-[#111111] text-white selection:bg-white selection:text-[#0b0f17]">
+        <main className="mx-auto w-full max-w-6xl flex-1 overflow-y-auto px-4 sm:px-6 lg:px-8 py-6">
           <Analyzer />
         </main>
-
-        <MinimalFooter />
       </div>
     </MotionConfig>
   );

@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, m } from "motion/react";
-import { Cpu } from "lucide-react";
 import { toast } from "sonner";
 import { EmotionCard } from "@/components/analyzer/EmotionCard";
 import { FaceSelector } from "@/components/analyzer/FaceSelector";
 import { ImagePreview } from "@/components/analyzer/ImagePreview";
+import { ModelSelector } from "@/components/analyzer/ModelSelector";
 import { ResultSkeleton } from "@/components/analyzer/ResultSkeleton";
 import { ScoreBars } from "@/components/analyzer/ScoreBars";
 import { StatusMessage } from "@/components/analyzer/StatusMessage";
@@ -12,7 +12,7 @@ import { UploadZone } from "@/components/analyzer/UploadZone";
 import { useAnalyzeImage } from "@/hooks/useAnalyzeImage";
 import { useImagePreview } from "@/hooks/useImagePreview";
 import { useOnlineStatus } from "@/hooks/useOnlineStatus";
-import { DEFAULT_MODEL_ID, MODEL_OPTIONS } from "@/lib/api";
+import { DEFAULT_MODEL_ID } from "@/lib/api";
 import { validateFile } from "@/lib/image";
 
 export function Analyzer() {
@@ -119,9 +119,6 @@ export function Analyzer() {
         )} percent confidence`
       : "";
 
-  const selectedModel =
-    MODEL_OPTIONS.find((m) => m.id === selectedModelId) ?? MODEL_OPTIONS[0];
-
   return (
     <div className="w-full space-y-8">
       {/* Visually hidden live region for screen readers */}
@@ -129,39 +126,26 @@ export function Analyzer() {
         {liveAnnouncement}
       </div>
 
-      {/* Focused Header Row: Title Left + Inline Model Dropdown Right */}
+      {/* Focused Header Row: Title Left + Inline Model Dropdown Right (after upload) */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0 space-y-1">
           <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-white text-balance">
             Face Scanner
           </h1>
-          <p className="text-sm text-slate-400 text-pretty break-words">
-            {selectedModel.name} · {selectedModel.subtitle}
-          </p>
+          {!selectedFile && (
+            <p className="text-sm text-slate-400 text-pretty break-words">
+              Upload a portrait or group photo to analyze facial expressions.
+            </p>
+          )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
-          <label
-            htmlFor="emotion-model-select"
-            className="inline-flex shrink-0 items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-slate-400"
-          >
-            <Cpu className="size-3.5 shrink-0" />
-            <span>Model</span>
-          </label>
-          <select
-            id="emotion-model-select"
+        {selectedFile && (
+          <ModelSelector
             value={selectedModelId}
             disabled={status === "analyzing"}
-            onChange={(e) => handleModelChange(e.target.value)}
-            className="min-h-[40px] min-w-[200px] max-w-full rounded-lg border border-white/10 bg-[#121824] px-3.5 py-2 text-base sm:text-sm font-medium text-white transition-colors hover:border-white/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-50"
-          >
-            {MODEL_OPTIONS.map((model) => (
-              <option key={model.id} value={model.id} className="bg-[#121824] text-white">
-                {model.name}
-              </option>
-            ))}
-          </select>
-        </div>
+            onChange={handleModelChange}
+          />
+        )}
       </div>
 
       {/* State 1: Idle (Centered Upload Zone) */}
@@ -262,7 +246,7 @@ export function Analyzer() {
                       <EmotionCard face={selectedFace} headingRef={resultHeadingRef} />
 
                       {/* Full 7-Emotion Score Breakdown Panel */}
-                      <div className="rounded-2xl border border-white/10 bg-[#121824] p-5">
+                      <div className="rounded-2xl border border-white/10 bg-[#161616] p-5">
                         <div className="flex items-center justify-between border-b border-white/10 pb-3 mb-4">
                           <h4 className="text-[11px] font-medium uppercase tracking-wider text-slate-400">
                             Emotion Breakdown

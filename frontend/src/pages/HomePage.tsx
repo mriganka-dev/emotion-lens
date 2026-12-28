@@ -1,40 +1,93 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router";
-import { ArrowRight, Camera, ImagePlus, Menu, Users, X } from "lucide-react";
+import { ArrowRight, Camera, ChevronDown, ImagePlus, Keyboard, Lock, Users, Zap } from "lucide-react";
+import { EmotionIcon } from "@/components/analyzer/EmotionIcon";
 import { AVATAR_CONFIGS, AvatarCard } from "@/components/home/AvatarCard";
+import { MinimalFooter } from "@/components/layout/MinimalNav";
+import { EMOTIONS_BY_LABEL } from "@/lib/emotions";
 
 interface ScatterOffset {
-  x: number; // % of viewport width from center
-  y: number; // % of viewport height from center
-  rotate: number;
+  radiusMultiplier: number;
+  angleJitter: number;
   scale: number;
-  blur: number;
 }
 
-// Varied depths and scales matching the scattered field in the video
+// Radial outward scatter factors so cards expand cleanly without crossing the center text
 const SCATTER_OFFSETS: readonly ScatterOffset[] = [
-  { x: -39, y: -33, rotate: -6, scale: 1.38, blur: 0 },
-  { x: -17, y: -40, rotate: 4, scale: 1.05, blur: 1 },
-  { x: 16, y: -38, rotate: -5, scale: 1.15, blur: 0.5 },
-  { x: 39, y: -31, rotate: 7, scale: 1.4, blur: 0 },
-  { x: 44, y: -6, rotate: -4, scale: 1.1, blur: 0.5 },
-  { x: 41, y: 20, rotate: 6, scale: 1.35, blur: 0 },
-  { x: 33, y: 39, rotate: -7, scale: 1.0, blur: 1 },
-  { x: 12, y: 41, rotate: 3, scale: 1.25, blur: 0 },
-  { x: -14, y: 40, rotate: -5, scale: 1.15, blur: 0.5 },
-  { x: -36, y: 35, rotate: 8, scale: 1.38, blur: 0 },
-  { x: -44, y: 15, rotate: -6, scale: 1.12, blur: 0.5 },
-  { x: -42, y: -11, rotate: 5, scale: 0.96, blur: 1 },
-  { x: -27, y: -22, rotate: -8, scale: 0.9, blur: 1.5 },
-  { x: 28, y: -21, rotate: 9, scale: 0.92, blur: 1.5 },
-  { x: 27, y: 25, rotate: -7, scale: 0.88, blur: 1.5 },
-  { x: -28, y: 24, rotate: 6, scale: 0.94, blur: 1.5 },
+  { radiusMultiplier: 2.05, angleJitter: -0.05, scale: 1.25 },
+  { radiusMultiplier: 2.35, angleJitter: 0.04, scale: 1.08 },
+  { radiusMultiplier: 1.95, angleJitter: -0.03, scale: 1.18 },
+  { radiusMultiplier: 2.25, angleJitter: 0.06, scale: 1.3 },
+  { radiusMultiplier: 2.1, angleJitter: -0.04, scale: 1.12 },
+  { radiusMultiplier: 2.4, angleJitter: 0.03, scale: 1.22 },
+  { radiusMultiplier: 1.9, angleJitter: -0.05, scale: 1.05 },
+  { radiusMultiplier: 2.2, angleJitter: 0.05, scale: 1.2 },
+  { radiusMultiplier: 2.05, angleJitter: -0.03, scale: 1.15 },
+  { radiusMultiplier: 2.35, angleJitter: 0.04, scale: 1.28 },
+  { radiusMultiplier: 1.95, angleJitter: -0.06, scale: 1.1 },
+  { radiusMultiplier: 2.25, angleJitter: 0.03, scale: 1.05 },
+  { radiusMultiplier: 2.1, angleJitter: -0.04, scale: 1.22 },
+  { radiusMultiplier: 2.3, angleJitter: 0.05, scale: 1.12 },
+  { radiusMultiplier: 1.95, angleJitter: -0.03, scale: 1.25 },
+  { radiusMultiplier: 2.2, angleJitter: 0.04, scale: 1.08 },
 ];
 
 const REVEAL_PARAGRAPH =
   "Emotion Lens reads facial expressions in real time, mapping subtle muscle cues across seven universal states with transparent confidence scores and zero stored images.";
 
 const REVEAL_WORDS = REVEAL_PARAGRAPH.split(" ");
+
+const SEVEN_EMOTIONS = [
+  { label: "Happy", description: "Lifted cheeks, upturned mouth corners, and crinkles around the eyes." },
+  { label: "Surprise", description: "Raised eyebrows, widened eyes, and a slightly parted jaw." },
+  { label: "Neutral", description: "Relaxed facial muscles with a steady gaze and level mouth." },
+  { label: "Sad", description: "Inner brows drawn up and together with a soft downward lip curve." },
+  { label: "Angry", description: "Lowered brows pulled inward, tense eyelids, and pressed lips." },
+  { label: "Fear", description: "Elevated brows drawn together with tightened lower eyelids." },
+  { label: "Disgust", description: "Wrinkled nose bridge with a raised upper lip and narrowed eyes." },
+] as const;
+
+const WHY_PILLARS = [
+  {
+    icon: Users,
+    title: "Several faces in one photo",
+    description: "Detects and scores every face in a group shot in a single pass.",
+  },
+  {
+    icon: Zap,
+    title: "About a quarter of a second per face",
+    description: "Fast in-memory inference returns scores without long waits.",
+  },
+  {
+    icon: Lock,
+    title: "Photos not saved",
+    description: "Images stay in memory only during analysis and are discarded immediately.",
+  },
+  {
+    icon: Keyboard,
+    title: "Keyboard & screen-reader friendly",
+    description: "Full keyboard navigation, clear focus rings, and live status announcements.",
+  },
+] as const;
+
+const FAQ_ITEMS = [
+  {
+    q: "Is my photo stored?",
+    a: "No. Photos are processed strictly in volatile memory for the duration of the scan and are never written to disk, logged, or saved to a database.",
+  },
+  {
+    q: "How accurate is it?",
+    a: "Accuracy depends on lighting, angle, and image clarity. Emotion Lens reports the full probability spread across all seven classes and flags low-confidence predictions transparently.",
+  },
+  {
+    q: "Can it read several faces?",
+    a: "Yes. Multi-face detection locates every visible face in a group photo and lets you inspect each person's emotion breakdown individually.",
+  },
+  {
+    q: "Does it tell how I really feel?",
+    a: "It classifies visible facial muscle expressions—not internal thoughts or intent. A posed or subtle expression may differ from what someone feels inside.",
+  },
+] as const;
 
 type PreviewMode = "webcam" | "upload" | "group";
 
@@ -112,8 +165,8 @@ export default function HomePage() {
   const [introElapsedMs, setIntroElapsedMs] = useState(0);
   const [orbitAngle, setOrbitAngle] = useState(0);
   const [reducedMotion, setReducedMotion] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeMode, setActiveMode] = useState<PreviewMode>("webcam");
+  const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
   const [viewportWidth, setViewportWidth] = useState(() =>
     typeof window !== "undefined" ? window.innerWidth : 1280
   );
@@ -205,8 +258,8 @@ export default function HomePage() {
   const scatterT = easeOutCubic(clamp01(scrollProgress / 0.45));
   const heroOpacity = (1 - clamp01(scrollProgress / 0.2)) * heroTextIntro;
   const worksWithOpacity = cardsDoneT * (1 - clamp01(scrollProgress / 0.14));
-  const paragraphEnterT = clamp01((scrollProgress - 0.26) / 0.42);
-  const exitT = clamp01((scrollProgress - 0.78) / 0.22);
+  const paragraphEnterT = clamp01((scrollProgress - 0.25) / 0.45);
+  const exitT = clamp01((scrollProgress - 0.86) / 0.14);
   const paragraphOpacity =
     paragraphEnterT > 0 ? clamp01(paragraphEnterT * 2.5) * (1 - exitT) : 0;
   const avatarGroupOpacity = 1 - exitT;
@@ -218,99 +271,6 @@ export default function HomePage() {
 
   return (
     <div className="min-h-screen w-full bg-[#111111] text-white selection:bg-white selection:text-[#111111]">
-      {/* Sticky Minimal Navbar */}
-      <header className="sticky top-0 z-40 w-full bg-[#111111]/85 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          {/* Logo Left */}
-          <Link
-            to="/"
-            className="flex items-center gap-2.5 text-base font-semibold tracking-tight text-white focus-visible:outline-2 focus-visible:outline-white rounded-md"
-          >
-            <span className="flex size-8 items-center justify-center bg-transparent text-white">
-              <BrandMark className="size-7" />
-            </span>
-            <span>Emotion Lens</span>
-          </Link>
-
-          {/* 5 Center Nav Links */}
-          <nav aria-label="Primary" className="hidden md:flex items-center gap-7 text-sm text-[#8a8a8a]">
-            <Link to="/scan" className="transition-colors hover:text-white">
-              Scanner
-            </Link>
-            <a href="#how-it-works" className="transition-colors hover:text-white">
-              How it works
-            </a>
-            <a href="#preview" className="transition-colors hover:text-white">
-              Preview
-            </a>
-            <a href="#works-with" className="transition-colors hover:text-white">
-              Inputs
-            </a>
-            <Link to="/about" className="transition-colors hover:text-white">
-              About
-            </Link>
-          </nav>
-
-          {/* Right Action + Solid White Pill CTA */}
-          <div className="hidden md:flex items-center gap-5">
-            <Link
-              to="/about"
-              className="text-sm font-medium text-[#8a8a8a] transition-colors hover:text-white"
-            >
-              Docs
-            </Link>
-            <button
-              type="button"
-              onClick={() => navigate("/scan")}
-              className="inline-flex h-9 items-center justify-center rounded-full bg-white px-4 text-sm font-medium text-[#111111] transition-transform hover:scale-[1.02] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-            >
-              Try Scanner
-            </button>
-          </div>
-
-          {/* Mobile Menu Toggle */}
-          <button
-            type="button"
-            aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
-            aria-expanded={mobileMenuOpen}
-            onClick={() => setMobileMenuOpen((v) => !v)}
-            className="md:hidden flex size-9 items-center justify-center rounded-full border border-white/15 text-white"
-          >
-            {mobileMenuOpen ? <X className="size-4" /> : <Menu className="size-4" />}
-          </button>
-        </div>
-
-        {/* Mobile Dropdown */}
-        {mobileMenuOpen && (
-          <div className="md:hidden border-t border-white/10 bg-[#111111] px-4 py-4 space-y-3 text-sm">
-            <div className="flex flex-col space-y-2 text-[#8a8a8a]">
-              <Link to="/scan" onClick={() => setMobileMenuOpen(false)} className="py-1.5 text-white font-medium">
-                Scanner
-              </Link>
-              <a href="#how-it-works" onClick={() => setMobileMenuOpen(false)} className="py-1.5">
-                How it works
-              </a>
-              <a href="#preview" onClick={() => setMobileMenuOpen(false)} className="py-1.5">
-                Preview
-              </a>
-              <Link to="/about" onClick={() => setMobileMenuOpen(false)} className="py-1.5">
-                About
-              </Link>
-            </div>
-            <button
-              type="button"
-              onClick={() => {
-                setMobileMenuOpen(false);
-                navigate("/scan");
-              }}
-              className="w-full rounded-full bg-white py-2.5 text-sm font-medium text-[#111111]"
-            >
-              Try Scanner
-            </button>
-          </div>
-        )}
-      </header>
-
       {/* Scroll-Driven Hero + Scatter + Word Reveal */}
       {reducedMotion ? (
         <div className="space-y-24 pb-24">
@@ -343,7 +303,7 @@ export default function HomePage() {
           </section>
         </div>
       ) : (
-        <div ref={sequenceRef} className="relative h-[220vh] w-full">
+        <div ref={sequenceRef} className="relative h-[160vh] w-full bg-[#111111] text-white">
           <div className="sticky top-16 flex h-[calc(100vh-4rem)] w-full items-center justify-center overflow-hidden">
             {/* Intro Step 1: Center Logo appears then disappears */}
             {centerLogoOpacity > 0.01 && (
@@ -373,21 +333,15 @@ export default function HomePage() {
                 const cardReveal = easeOutCubic(clamp01((introElapsedMs - cardDelay) / 180));
 
                 const targetAngle = (index / AVATAR_CONFIGS.length) * Math.PI * 2 - Math.PI / 2;
-                const currentAngle = targetAngle + orbitAngle * (1 - scatterT);
-
-                const ringX = Math.cos(currentAngle) * ringRadius;
-                const ringY = Math.sin(currentAngle) * ringRadius;
-
                 const scatter = SCATTER_OFFSETS[index];
-                const scatterPxX = (scatter.x / 100) * Math.min(viewportWidth, 1280);
-                const scatterPxY = (scatter.y / 100) * 660;
+                const currentAngle =
+                  targetAngle + orbitAngle * (1 - scatterT) + scatter.angleJitter * scatterT;
+                const currentRadius = lerp(ringRadius, ringRadius * scatter.radiusMultiplier, scatterT);
 
-                const x = lerp(ringX, scatterPxX, scatterT);
-                const y = lerp(ringY, scatterPxY, scatterT);
-                const rot = lerp(0, scatter.rotate, scatterT);
+                const x = Math.cos(currentAngle) * currentRadius;
+                const y = Math.sin(currentAngle) * currentRadius;
                 const baseScale = lerp(0.84, 1, cardReveal);
                 const scale = lerp(baseScale, scatter.scale, scatterT);
-                const blurPx = scatter.blur * scatterT;
 
                 return (
                   <AvatarCard
@@ -397,8 +351,7 @@ export default function HomePage() {
                       position: "absolute",
                       width: `${cardWidth}px`,
                       height: `${cardHeight}px`,
-                      transform: `translate3d(${x}px, ${y}px, 0) rotate(${rot}deg) scale(${scale})`,
-                      filter: blurPx > 0.1 ? `blur(${blurPx.toFixed(1)}px)` : undefined,
+                      transform: `translate3d(${x}px, ${y}px, 0) scale(${scale})`,
                       opacity: cardReveal,
                       willChange: "transform, opacity",
                     }}
@@ -462,7 +415,7 @@ export default function HomePage() {
               </div>
             </div>
 
-            {/* Bottom-Right 'Works with' Strip matching the video */}
+            {/* Bottom-Right 'Works with' Strip */}
             <div
               id="works-with"
               className="pointer-events-none absolute right-6 bottom-6 z-10 hidden sm:flex items-center gap-3 text-xs text-[#7a7a7a]"
@@ -513,8 +466,8 @@ export default function HomePage() {
         </div>
       )}
 
-      {/* Stage 3: 2-Column Split Section ("Analyze anywhere" + Device Preview) matching video */}
-      <section id="preview" className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-24 sm:py-32">
+      {/* Stage 3: 2-Column Split Section ("Analyze anywhere" + Scanner Preview) */}
+      <section id="preview" className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 pt-10 pb-20 sm:pt-14 sm:pb-24">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
           {/* Left Column */}
           <div className="lg:col-span-5 space-y-6">
@@ -558,70 +511,173 @@ export default function HomePage() {
             </button>
           </div>
 
-          {/* Right Column: Clean Dark Device Preview Frame */}
+          {/* Right Column: Scanner Result Card */}
           <div className="lg:col-span-7 flex justify-center lg:justify-end">
-            <div className="w-full max-w-sm rounded-[36px] border border-white/10 bg-[#0a0a0a] p-5 shadow-[0_24px_80px_rgba(0,0,0,0.6)]">
-              <div className="flex items-center justify-between text-[11px] text-[#7a7a7a] pb-4">
-                <span>9:41</span>
-                <span className="h-4 w-20 rounded-full bg-white/10" />
-                <span>Live</span>
-              </div>
-
-              <div className="flex flex-col items-center py-4 text-center space-y-2 border-b border-white/10">
-                <AvatarCard config={AVATAR_CONFIGS[0]} className="size-14 rounded-2xl" />
-                <p className="text-sm font-semibold text-white">{PREVIEW_MODES[activeMode].emotion}</p>
-                <p className="text-xs text-[#7a7a7a]">{PREVIEW_MODES[activeMode].title}</p>
-              </div>
-
-              <div className="mt-5 space-y-4">
-                <div className="ml-auto max-w-[85%] rounded-2xl rounded-br-sm bg-[#2563eb] px-4 py-2.5 text-xs text-white">
-                  {PREVIEW_MODES[activeMode].subtitle}
+            <div className="w-full max-w-lg rounded-2xl border border-white/10 bg-[#161616] p-6 space-y-5 shadow-[0_24px_80px_rgba(0,0,0,0.5)]">
+              {/* Top Row: Detected Face + Dominant Emotion */}
+              <div className="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-white/10">
+                <div className="flex items-center gap-4">
+                  <div className="relative">
+                    <AvatarCard config={AVATAR_CONFIGS[0]} className="size-14 rounded-xl ring-2 ring-[#a3e635]" />
+                    <span className="absolute -top-2 -start-2 rounded bg-[#a3e635] px-1.5 py-0.5 text-[9px] font-bold uppercase text-[#0b0f17]">
+                      #1
+                    </span>
+                  </div>
+                  <div className="space-y-0.5">
+                    <p className="text-[11px] font-medium uppercase tracking-wider text-slate-400">
+                      Dominant Emotion
+                    </p>
+                    <p className="text-xl font-semibold text-white">
+                      {PREVIEW_MODES[activeMode].emotion}
+                    </p>
+                    <p className="text-xs text-slate-400">{PREVIEW_MODES[activeMode].title}</p>
+                  </div>
                 </div>
 
-                <div className="space-y-2.5 pt-2">
-                  {[
-                    { label: "Happy", pct: 94.2, color: "#7ec8b8" },
-                    { label: "Surprise", pct: 3.4, color: "#e8a87c" },
-                    { label: "Neutral", pct: 1.8, color: "#555555" },
-                  ].map((row) => (
-                    <div key={row.label} className="space-y-1">
-                      <div className="flex justify-between text-[11px]">
-                        <span className="text-white/90">{row.label}</span>
-                        <span className="tabular-numbers text-[#7a7a7a]">{row.pct}%</span>
-                      </div>
-                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
-                        <div
-                          className="h-full rounded-full"
-                          style={{ width: `${row.pct}%`, backgroundColor: row.color }}
-                        />
-                      </div>
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#a3e635]/30 bg-[#a3e635]/10 px-3 py-1 text-xs font-medium tabular-numbers text-[#a3e635]">
+                  {PREVIEW_MODES[activeMode].confidence} confidence
+                </span>
+              </div>
+
+              {/* Breakdown Bars */}
+              <div className="space-y-3">
+                <div className="flex items-center justify-between text-[11px] font-medium uppercase tracking-wider text-slate-400">
+                  <span>Emotion Breakdown</span>
+                  <span>Top classes</span>
+                </div>
+                {[
+                  { label: "Happy", pct: 94.2, color: "#a3e635" },
+                  { label: "Surprise", pct: 3.4, color: "#64748b" },
+                  { label: "Neutral", pct: 1.8, color: "#64748b" },
+                  { label: "Sad", pct: 0.6, color: "#64748b" },
+                ].map((row, idx) => (
+                  <div key={row.label} className="grid grid-cols-[5.5rem_1fr_3rem] items-center gap-3 text-xs">
+                    <span className={idx === 0 ? "font-semibold text-white" : "text-slate-400"}>
+                      {row.label}
+                    </span>
+                    <div className="h-2 w-full overflow-hidden rounded-full bg-[#1e2736]">
+                      <div
+                        className="h-full rounded-full"
+                        style={{ width: `${row.pct}%`, backgroundColor: row.color }}
+                      />
                     </div>
-                  ))}
-                </div>
+                    <span className={`text-end tabular-nums ${idx === 0 ? "font-semibold text-white" : "text-slate-400"}`}>
+                      {row.pct}%
+                    </span>
+                  </div>
+                ))}
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Minimal Footer */}
-      <footer className="border-t border-white/10 py-10 px-4 sm:px-6">
-        <div className="mx-auto flex max-w-6xl flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#7a7a7a]">
-          <div className="flex items-center gap-2 text-white font-medium">
-            <BrandMark className="size-5" />
-            <span>Emotion Lens</span>
-          </div>
-          <p>Zero image retention · Ephemeral in-memory analysis</p>
-          <div className="flex items-center gap-6">
-            <Link to="/scan" className="hover:text-white transition-colors">
-              Scanner
-            </Link>
-            <Link to="/about" className="hover:text-white transition-colors">
-              About
-            </Link>
-          </div>
+      {/* Section: The Seven Emotions */}
+      <section id="emotions" className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-20 sm:py-24">
+        <div className="space-y-2 mb-10">
+          <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-white">
+            The seven emotions
+          </h2>
+          <p className="text-sm text-[#8a8a8a] max-w-xl">
+            Every detected face is scored across seven universal facial expressions.
+          </p>
         </div>
-      </footer>
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {SEVEN_EMOTIONS.map((item) => {
+            const meta = EMOTIONS_BY_LABEL[item.label];
+            const color = meta?.colorVar ?? "#7ec8b8";
+            const bg = meta?.bgVar ?? "rgba(126, 200, 184, 0.12)";
+            return (
+              <div
+                key={item.label}
+                className="rounded-2xl border border-white/10 bg-[#161616] p-5 space-y-3"
+              >
+                <div
+                  className="flex size-10 items-center justify-center rounded-xl border border-white/10"
+                  style={{ backgroundColor: bg, color }}
+                >
+                  <EmotionIcon label={item.label} size={20} />
+                </div>
+                <h3 className="text-base font-semibold text-white">{item.label}</h3>
+                <p className="text-xs leading-relaxed text-[#8a8a8a]">{item.description}</p>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Section: Why Emotion Lens */}
+      <section id="why" className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-20 sm:py-24">
+        <div className="space-y-2 mb-10">
+          <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-white">
+            Why Emotion Lens
+          </h2>
+          <p className="text-sm text-[#8a8a8a] max-w-xl">
+            Built to be fast, private, and accessible from the first upload.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {WHY_PILLARS.map((pillar) => {
+            const Icon = pillar.icon;
+            return (
+              <div
+                key={pillar.title}
+                className="rounded-2xl border border-white/10 bg-[#161616] p-5 space-y-3"
+              >
+                <div className="flex size-10 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-white">
+                  <Icon className="size-5" />
+                </div>
+                <h3 className="text-base font-semibold text-white">{pillar.title}</h3>
+                <p className="text-xs leading-relaxed text-[#8a8a8a]">{pillar.description}</p>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Section: FAQ */}
+      <section id="faq" className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 py-20 sm:py-24">
+        <div className="space-y-2 mb-10 text-center">
+          <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-white">
+            Frequently asked questions
+          </h2>
+          <p className="text-sm text-[#8a8a8a]">
+            Quick answers on privacy, accuracy, and multi-face scans.
+          </p>
+        </div>
+
+        <div className="divide-y divide-white/10 rounded-2xl border border-white/10 bg-[#161616]">
+          {FAQ_ITEMS.map((item, idx) => {
+            const isOpen = openFaqIndex === idx;
+            return (
+              <div key={item.q} className="px-5 sm:px-6">
+                <button
+                  type="button"
+                  aria-expanded={isOpen}
+                  onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
+                  className="flex w-full items-center justify-between gap-4 py-5 text-start text-sm sm:text-base font-medium text-white transition-colors hover:text-white/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                >
+                  <span>{item.q}</span>
+                  <ChevronDown
+                    className={`size-4 shrink-0 text-[#8a8a8a] transition-transform duration-200 ${
+                      isOpen ? "rotate-180" : ""
+                    }`}
+                  />
+                </button>
+                {isOpen && (
+                  <p className="pb-5 text-sm leading-relaxed text-[#8a8a8a]">
+                    {item.a}
+                  </p>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      <MinimalFooter />
     </div>
   );
 }

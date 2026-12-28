@@ -25,13 +25,13 @@ export function ImagePreview({
   onChooseAnother,
 }: ImagePreviewProps) {
   return (
-    <div className="relative mx-auto flex max-h-[560px] w-full items-center justify-center overflow-hidden rounded-2xl border border-white/10 bg-[#121824] p-3">
+    <div className="relative mx-auto flex max-h-[54dvh] w-full items-center justify-center overflow-hidden rounded-2xl border border-white/10 bg-[#161616] p-3">
       {/* Tightly wrap image in an inline-block container matching its exact rendered bounds */}
-      <div className="relative inline-block max-h-[520px] max-w-full">
+      <div className="relative inline-block max-h-[calc(54dvh-1.5rem)] max-w-full">
         <img
           src={imageUrl}
           alt="Uploaded portrait"
-          className="block max-h-[520px] w-auto max-w-full object-contain rounded-xl outline-1 -outline-offset-1 outline-white/10 select-none"
+          className="block max-h-[calc(54dvh-1.5rem)] w-auto max-w-full object-contain rounded-xl outline-1 -outline-offset-1 outline-white/10 select-none"
         />
 
         {/* Dynamic Scan Line while analyzing */}

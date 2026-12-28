@@ -14,7 +14,7 @@ export function FaceSelector({ faces, selectedFaceId, onSelectFace }: FaceSelect
 
   return (
     <div
-      className="w-full rounded-2xl border border-white/10 bg-[#121824] p-3"
+      className="w-full rounded-2xl border border-white/10 bg-[#161616] p-3"
       role="region"
       aria-label="Detected faces"
     >
@@ -30,7 +30,7 @@ export function FaceSelector({ faces, selectedFaceId, onSelectFace }: FaceSelect
               className={`relative flex flex-col items-start rounded-xl border px-3 py-2.5 text-start transition-colors active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
                 isSelected
                   ? "border-[#84cc16]/75 bg-[#84cc16]/10"
-                  : "border-white/10 bg-[#161d2b]/70 hover:border-white/25"
+                  : "border-white/10 bg-[#1b1b1b] hover:border-white/25"
               }`}
             >
               {isSelected && (
