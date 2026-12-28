@@ -25,31 +25,13 @@ export function ImagePreview({
   onChooseAnother,
 }: ImagePreviewProps) {
   return (
-    <div className="relative mx-auto flex max-h-[560px] w-full items-center justify-center overflow-hidden rounded-xl border border-white/20 bg-black/95 p-3 sm:p-5 shadow-2xl">
-      {/* Outer 4 Corner Targeting Reticles */}
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute top-2 left-2 z-20 size-3 border-t-2 border-l-2 border-[#8dd8ff]"
-      />
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute top-2 right-2 z-20 size-3 border-t-2 border-r-2 border-[#8dd8ff]"
-      />
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute bottom-2 left-2 z-20 size-3 border-b-2 border-l-2 border-[#8dd8ff]"
-      />
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute bottom-2 right-2 z-20 size-3 border-b-2 border-r-2 border-[#8dd8ff]"
-      />
-
+    <div className="relative mx-auto flex max-h-[560px] w-full items-center justify-center overflow-hidden rounded-2xl border border-white/10 bg-[#121824] p-3">
       {/* Tightly wrap image in an inline-block container matching its exact rendered bounds */}
       <div className="relative inline-block max-h-[520px] max-w-full">
         <img
           src={imageUrl}
           alt="Uploaded portrait"
-          className="block max-h-[520px] w-auto max-w-full object-contain rounded select-none shadow-md"
+          className="block max-h-[520px] w-auto max-w-full object-contain rounded-xl outline-1 -outline-offset-1 outline-white/10 select-none"
         />
 
         {/* Dynamic Scan Line while analyzing */}
@@ -74,7 +56,7 @@ export function ImagePreview({
           onClick={onChooseAnother}
           aria-label="Choose another photo"
           title="Choose another photo"
-          className="absolute top-3 right-3 z-30 flex size-10 min-h-[40px] min-w-[40px] items-center justify-center rounded-md border border-white/20 bg-black/80 text-white/80 backdrop-blur-md transition-all hover:border-[#4c97ff]/60 hover:bg-black hover:text-white active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4c97ff]"
+          className="absolute top-5 end-5 z-30 flex size-9 items-center justify-center rounded-lg border border-white/15 bg-[#0b0f17]/85 text-white/85 backdrop-blur-md transition-colors hover:border-white/35 hover:text-white active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
         >
           <RefreshCw className="size-4" />
         </button>

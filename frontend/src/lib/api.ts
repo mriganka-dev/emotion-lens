@@ -117,10 +117,32 @@ export async function getHealth(signal?: AbortSignal): Promise<HealthResponse> {
   }, signal);
 }
 
-export async function analyzeImage(file: File, signal?: AbortSignal): Promise<PredictResponse> {
+export interface ModelOption {
+  id: string;
+  name: string;
+  subtitle: string;
+}
+
+export const DEFAULT_MODEL_ID = "resnet152";
+
+export const MODEL_OPTIONS: readonly ModelOption[] = [
+  { id: "resnet152", name: "ResNet-152", subtitle: "RGB · Baseline" },
+  { id: "convnext", name: "ConvNeXt-Tiny", subtitle: "Grayscale · Std" },
+  { id: "densenet", name: "DenseNet-121", subtitle: "Grayscale + CLAHE" },
+  { id: "resnext", name: "ResNeXt-50 (AA)", subtitle: "Grayscale + CLAHE · Anti-aliased" },
+  { id: "vgg19", name: "VGG-19 BN (AA)", subtitle: "Grayscale + CLAHE · Anti-aliased" },
+  { id: "vggface2", name: "VGGFace2 (InceptionResNetV1)", subtitle: "Grayscale · Face-pretrained" },
+];
+
+export async function analyzeImage(
+  file: File,
+  signal?: AbortSignal,
+  modelId: string = DEFAULT_MODEL_ID,
+): Promise<PredictResponse> {
   return executeWithTimeout(async (requestSignal) => {
     const formData = new FormData();
     formData.append("file", file);
+    formData.append("model", modelId);
 
     const response = await fetch(`${API_URL}/predict`, {
       method: "POST",

@@ -6,6 +6,7 @@ export function Layout() {
   const location = useLocation();
   const isScanPage = location.pathname === "/scan";
   const isHomePage = location.pathname === "/";
+  const useMinimalShell = isHomePage || isScanPage;
 
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
@@ -15,11 +16,11 @@ export function Layout() {
       >
         Skip to content
       </a>
-      {!isHomePage && <Header />}
+      {!useMinimalShell && <Header />}
       <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
         <Outlet />
       </main>
-      {!isScanPage && !isHomePage && <Footer />}
+      {!useMinimalShell && <Footer />}
     </div>
   );
 }

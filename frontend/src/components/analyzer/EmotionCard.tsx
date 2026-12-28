@@ -1,8 +1,8 @@
 import React from "react";
 import { m } from "motion/react";
-import { ConfidenceRing } from "@/components/analyzer/ConfidenceRing";
 import { EmotionIcon } from "@/components/analyzer/EmotionIcon";
 import { EMOTIONS_BY_LABEL } from "@/lib/emotions";
+import { formatPercent } from "@/lib/format";
 import type { FaceResult } from "@/types/api";
 
 interface EmotionCardProps {
@@ -14,75 +14,48 @@ export function EmotionCard({ face, headingRef }: EmotionCardProps) {
   const meta = EMOTIONS_BY_LABEL[face.emotion];
   const isLowConf = face.low_confidence;
 
-  const activeColor = isLowConf ? "var(--emotion-neutral)" : (meta?.colorVar ?? "#4c97ff");
-  const activeBg = isLowConf ? "rgba(255, 255, 255, 0.06)" : (meta?.bgVar ?? "rgba(76, 151, 255, 0.12)");
+  const activeColor = meta?.colorVar ?? "#a3e635";
+  const activeBg = meta?.bgVar ?? "rgba(163, 230, 53, 0.12)";
 
   return (
     <m.div
-      initial={{ opacity: 0, scale: 0.96, y: 6 }}
+      initial={{ opacity: 0, scale: 0.98, y: 4 }}
       animate={{ opacity: 1, scale: 1, y: 0 }}
-      transition={{ type: "spring", stiffness: 260, damping: 26 }}
-      className="relative flex flex-col gap-6 rounded-xl border border-white/15 bg-black/85 p-6 backdrop-blur-xl sm:flex-row sm:items-center sm:justify-between shadow-xl"
+      transition={{ type: "spring", duration: 0.3, bounce: 0 }}
+      className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/10 bg-[#121824] p-5"
     >
-      {/* 4 Corner Tech Reticles */}
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute top-2 left-2 size-2.5 border-t border-l border-white/20"
-      />
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute top-2 right-2 size-2.5 border-t border-r border-white/20"
-      />
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute bottom-2 left-2 size-2.5 border-b border-l border-white/20"
-      />
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute bottom-2 right-2 size-2.5 border-b border-r border-white/20"
-      />
-
-      <div className="flex items-start gap-4">
-        {/* Biometric Emotion Icon Box */}
+      <div className="flex items-center gap-4 min-w-0">
         <div
-          className="flex size-14 shrink-0 items-center justify-center rounded-xl border border-white/15 shadow-sm transition-colors"
+          className="flex size-12 shrink-0 items-center justify-center rounded-xl border border-white/10"
           style={{ backgroundColor: activeBg, color: activeColor }}
         >
-          <EmotionIcon label={face.emotion} size={30} />
+          <EmotionIcon label={face.emotion} size={24} />
         </div>
 
-        {/* Emotion Details */}
-        <div className="space-y-1.5">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <h3
-              ref={headingRef}
-              tabIndex={-1}
-              className="font-sans text-3xl font-bold tracking-tight text-white uppercase outline-none focus:outline-none"
-            >
-              {face.emotion}
-            </h3>
-            {isLowConf ? (
-              <span className="rounded border border-amber-400/40 bg-amber-400/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-amber-400">
-                Low confidence
-              </span>
-            ) : (
-              <span className="rounded border border-[#4c97ff]/40 bg-[#4c97ff]/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#8dd8ff]">
-                Primary Vector
-              </span>
-            )}
-          </div>
+        <div className="min-w-0 space-y-0.5">
+          <p className="text-[11px] font-medium uppercase tracking-wider text-slate-400">
+            Dominant Emotion
+          </p>
+          <h3
+            ref={headingRef}
+            tabIndex={-1}
+            className="truncate text-2xl font-semibold tracking-tight text-white outline-none focus:outline-none"
+          >
+            {face.emotion}
+          </h3>
         </div>
       </div>
 
-      {/* Confidence Telemetry Meter */}
-      <div className="self-end sm:self-center shrink-0">
-        <ConfidenceRing
-          confidence={face.confidence}
-          colorVar={activeColor}
-          size={78}
-          strokeWidth={6}
-        />
-      </div>
+      {isLowConf ? (
+        <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-amber-500/40 bg-amber-500/10 px-3 py-1 text-xs font-medium text-amber-300">
+          <span aria-hidden="true" className="size-1.5 rounded-full bg-amber-400" />
+          Low Confidence
+        </span>
+      ) : (
+        <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-medium tabular-numbers text-slate-200">
+          {formatPercent(face.confidence)} confidence
+        </span>
+      )}
     </m.div>
   );
 }
